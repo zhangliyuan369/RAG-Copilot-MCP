@@ -1,0 +1,103 @@
+# Modular RAG MCP Server - Configuration
+# This is the main configuration file for the MCP Server.
+# Edit this file to configure LLM, Embedding, VectorStore, and other services.
+
+# =============================================================================
+# LLM Configuration
+# =============================================================================
+llm:
+  provider: "qwen"  # Alibaba Cloud Bailian / DashScope
+  model: "qwen-plus"
+  deployment_name: "qwen-plus"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key: "sk-ws-H.YHLRIYP.g16G.MEUCIQCUCwH3tisJsyewPjkjuwG91ZEY4j-tOThamvD8T1hEJgIgQwqM451sVwnGJqTsv00fBbkY47vCv5DX0V_JIldCmuo"
+  temperature: 0.0
+  max_tokens: 4096
+
+# =============================================================================
+# Embedding Configuration
+# =============================================================================
+embedding:
+  provider: "qwen"  # Alibaba Cloud Bailian / DashScope
+  model: "text-embedding-v3"
+  dimensions: 1024
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key: "sk-ws-H.YHLRIYP.g16G.MEUCIQCUCwH3tisJsyewPjkjuwG91ZEY4j-tOThamvD8T1hEJgIgQwqM451sVwnGJqTsv00fBbkY47vCv5DX0V_JIldCmuo"
+
+# =============================================================================
+# Vision LLM Configuration (for Image Captioning)
+# =============================================================================
+vision_llm:
+  enabled: true
+  provider: "qwen"
+  model: "qwen-vl-max"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key: "sk-ws-H.YHLRIYP.g16G.MEUCIQCUCwH3tisJsyewPjkjuwG91ZEY4j-tOThamvD8T1hEJgIgQwqM451sVwnGJqTsv00fBbkY47vCv5DX0V_JIldCmuo"
+  max_image_size: 2048
+
+# =============================================================================
+# Vector Store Configuration
+# =============================================================================
+vector_store:
+  provider: "chroma"  # Options: chroma, qdrant, pinecone
+  persist_directory: "./data/db/chroma"
+  collection_name: "knowledge_hub"
+
+# =============================================================================
+# Retrieval Configuration
+# =============================================================================
+retrieval:
+  dense_top_k: 20
+  sparse_top_k: 20
+  fusion_top_k: 10
+  rrf_k: 60  # RRF constant
+
+# =============================================================================
+# Rerank Configuration
+# =============================================================================
+rerank:
+  enabled: true
+  provider: "qwen"
+  model: "qwen3-rerank"
+  endpoint: "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank"
+  api_key: "sk-ws-H.YHLRIYP.g16G.MEUCIQCUCwH3tisJsyewPjkjuwG91ZEY4j-tOThamvD8T1hEJgIgQwqM451sVwnGJqTsv00fBbkY47vCv5DX0V_JIldCmuo"
+  top_k: 5
+
+# =============================================================================
+# Evaluation Configuration
+# =============================================================================
+evaluation:
+  enabled: false
+  provider: "custom"  # Options: ragas, deepeval, custom
+  metrics:
+    - "hit_rate"
+    - "mrr"
+    - "faithfulness"
+
+# =============================================================================
+# Observability Configuration
+# =============================================================================
+observability:
+  log_level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR
+  trace_enabled: true
+  trace_file: "./logs/traces.jsonl"
+  structured_logging: true
+
+# =============================================================================
+# Ingestion Configuration
+# =============================================================================
+ingestion:
+  chunk_size: 1000
+  chunk_overlap: 200
+  splitter: "recursive"  # Options: recursive, semantic, fixed_length
+  batch_size: 100
+  
+  # Chunk Refiner Configuration (C5)
+  chunk_refiner:
+    use_llm: true  # Set to true to enable LLM-based refinement (requires LLM config)
+    # When use_llm is false or LLM call fails, falls back to rule-based refinement
+  
+  # Metadata Enricher Configuration (C6)
+  metadata_enricher:
+    use_llm: true  # Set to true to enable LLM-based enrichment (requires LLM config)
+    # When use_llm is false or LLM call fails, falls back to rule-based enrichment
